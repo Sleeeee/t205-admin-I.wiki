@@ -1,4 +1,19 @@
 ## Fiabilité
+Les mécanismes de fiabilité mis en place par TCP assurent un transport correct de l'information dans son intégralité.
+
+### Initialisation / Terminaison de connection
+La communication TCP est orientée connection. Pour l'établir, les deux participants prennent part à la three-way handshake, qui se caractérise par l'envoi de segments successifs, comprenant les flags SYN - ACK/SYN - ACK. Cette procédure indique que les participants sont tous les deux prêts à communiquer.
+
+Lorsque l'émetteur a envoyé l'intégralité de ses données, il initie la terminaison de la connection par le biais d'un flag FIN. Le récepteur répond avec un ACK. Cette procédure a lieu dans les deux sens, lorsqu'il n'y a plus de données circulant sur la liaison. Cette fermeture gracieuse indique que la communication a eu lieu avec succès. Au contraire, la présence du flag RST indique qu'il y a eu un problème de transmission.
+
+### SEQ / ACK
+SACK
+
+### Fenêtre de réception
+
+### Retransmission de segments
+
+### Checksum
 
 ## Contrôle de congestion
 La mécanique de contrôle de congestion implémentée par TCP permet à chaque source de prendre conscience de l'encombrement du réseau afin d'adapter sa fréquence d'émission.
@@ -34,8 +49,11 @@ Cet algorithme est une variante de l'implémentation standard de TCP, dont l'obj
 Cette amélioration est rendue possible par l'utilisation d'une fonction cubique, qui modifie la taille de la fenêtre de congestion à des intervalles dépendant du dernier problème de congestion apparu. Cela autorise les réseaux de plus grande envergure de bénéficier d'un débit intéressant plus rapidement, sans pour autant pénaliser les communications à plus petite distance.
 
 ## Bibliographie
+- Charles M. Kozierok - [The TCP/IP Guide](http://www.tcpipguide.com/free/t_TCPReliabilityandFlowControlFeaturesandProtocolMod.htm)
 - Larry Peterson, Bruce Davie - [Computer Networks: A Systems Approach](https://book.systemsapproach.org/congestion/tcpcc.html)
 - Kyle Jamieson - [TCP Congestion Control](https://www.cs.princeton.edu/courses/archive/fall20/cos461/lectures/lec06-congestion.pdf)
+- V. Van den Schrieck - [Syllabus du cours Administration Systèmes et Réseaux I](https://vvandenschrieck.github.io/syllabus-admin-I/)
+- Olivier Bonaventure - [Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tcp.html#tcp-reliable-data-transfer)
 - M. Allman, V. Paxson, E. Blanton - [RFC 5681](https://datatracker.ietf.org/doc/html/rfc5681)
 - L. Xu, S. Ha, I. Rhee, V. Goel, L. Eggert - [RFC 9438](https://www.rfc-editor.org/rfc/rfc9438.html)
 - Wikipedia - [TCP congestion control](https://en.wikipedia.org/wiki/TCP_congestion_control)
