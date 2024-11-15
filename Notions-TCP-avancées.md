@@ -9,6 +9,7 @@ Chaque communication TCP possède une fenêtre de congestion, qui détermine la 
 L'algorithme déterminant l'évolution de la fenêtre de congestion se nomme AIMD (Additive Increase / Multiplicative Decrease), de telle manière :
 - Lorsqu'une fenêtre entière est correctement transmise (réception de tous les ACK), augmentation de la taille de la fenêtre d'une unité.
 - Lorsqu'un segment se perd (expiration du timer), la taille de la fenêtre est divisée par 2.
+
 Ces règles imposent donc à la fenêtre de congestion une augmentation plutôt conservative, et une diminution très aggressive.
 
 ### Slow Start
@@ -17,6 +18,7 @@ Ce mécanisme permet une augmentation plus rapide de la fenêtre de congestion, 
 Slow Start est employé dans deux cas de figures : 
 - En début de communication, quand l'émetteur ne sait pas quelle quantité de données le réseau est en mesure de supporter
 - Lorsqu'une connection doit redémarrer après un timeout
+
 Le mécanisme AIMD est toujours d'application lorsque l'envoi de segments atteint une fréquence proche des capacités du support
 
 ### Fast Retransmit / Fast Recovery
