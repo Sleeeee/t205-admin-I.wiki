@@ -19,8 +19,12 @@ Slow Start est employé dans deux cas de figures :
 - Lorsqu'une connection doit redémarrer après un timeout
 Le mécanisme AIMD est toujours d'application lorsque l'envoi de segments atteint une fréquence proche des capacités du support
 
-### Fast Retransmit
-L'attente d'un timeout d'un paquet perdu est souvent limitante pour une communication. Fast Retransmit permet d'assurer une retransmission sans attendre l'expiration du timer.
+### Fast Retransmit / Fast Recovery
+L'attente d'un timeout d'un paquet perdu est souvent limitante pour une communication. Fast Retransmit permet d'assurer une retransmission sans attendre l'expiration du timer. Cet algorithme permet un meilleur contrôle de congestion, mais n'assure cependant pas de détecter toutes les pertes se produisant sur le réseau.
+
+Si un segment arrive hors séquence (il ne correspond pas au segment attendu), le récepteur ne modifie pas son compteur d'ACK, car il ne peut pas acquitter l'intégralité de la séquence (il attend encore un segment antérieur qui s'est probablement perdu). Il envoie donc le même ACK tant à chaque réception qui ne permet pas de progresser dans l'acquittement de la séquence. Lorsque l'émetteur TCP reçoit 3 ACK identiques à la suite, il estime que le segment a été perdu, et il initie la retransmission du paquet suivant l'ACK dupliqué.
+
+Lorsque Fast Retransmit détecte une perte et retransmet un segment, plutôt que d'employer l'algorithme Slow Start et de recommencer avec une fenêtre de congestion de taille d'un paquet, il va diviser par deux la taille de la fenêtre et reprendre son activité standard en suivant l'AIMD. Ce mécanisme est appelé Fast Recovery.
 
 ### TCP CUBIC
 Cet algorithme est une variante de l'implémentation standard de TCP, dont l'objectif est d'améliorer les performances du protocole sur des réseaux de grande taille (délai) et fréquentation (bande passante). La différence mise en place par CUBIC est une augmentation plus aggressive de la fenêtre de congestion.
@@ -32,4 +36,5 @@ Cette amélioration est rendue possible par l'utilisation d'une fonction cubique
 - Kyle Jamieson - [TCP Congestion Control](https://www.cs.princeton.edu/courses/archive/fall20/cos461/lectures/lec06-congestion.pdf)
 - M. Allman, V. Paxson, E. Blanton - [RFC 5681](https://datatracker.ietf.org/doc/html/rfc5681)
 - L. Xu, S. Ha, I. Rhee, V. Goel, L. Eggert - [RFC 9438](https://www.rfc-editor.org/rfc/rfc9438.html)
+- Wikipedia - [TCP congestion control](https://en.wikipedia.org/wiki/TCP_congestion_control)
 - Aucune IA générative n'a été employée dans la rédaction de ce document
