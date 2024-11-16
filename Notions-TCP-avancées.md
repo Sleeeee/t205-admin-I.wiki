@@ -59,6 +59,7 @@ Cet algorithme est une variante de l'implémentation standard de TCP, dont l'obj
 Cette amélioration est rendue possible par l'utilisation d'une fonction cubique, qui modifie la taille de la fenêtre de congestion à des intervalles dépendant du dernier problème de congestion apparu. Cela autorise les réseaux de plus grande envergure de bénéficier d'un débit intéressant plus rapidement, sans pour autant pénaliser les communications à plus petite distance.
 
 ## Bibliographie
+- J. Kurose, K. Ross - Computer Networking: A Top-Down Approach - ISBN 978-1292405469
 - Charles M. Kozierok - [The TCP/IP Guide](http://www.tcpipguide.com/free/t_TCPReliabilityandFlowControlFeaturesandProtocolMod.htm)
 - Noction - [TCP header, TCP header size, TCP checksum mechanism, TCP header structure, options, and format](https://www.noction.com/blog/tcp-header)
 - Tony Fortunato - [Network Analysis: TCP Window Size](https://www.networkcomputing.com/network-management/network-analysis-tcp-window-size)
