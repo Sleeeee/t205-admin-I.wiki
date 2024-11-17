@@ -4,6 +4,8 @@ Les mécanismes de fiabilité mis en place par TCP assurent un transport correct
 ### Initialisation / Terminaison de connection
 La communication TCP est orientée connection. Pour l'établir, les deux participants prennent part à la three-way handshake, qui se caractérise par l'envoi de segments successifs, comprenant les flags SYN - ACK/SYN - ACK. Cette procédure indique que les participants sont tous les deux prêts à communiquer.
 
+![Three-way handshake](https://github.com/Sleeeee/admin-I/blob/main/images/three_way_handshake.png)
+
 Lorsque l'émetteur a envoyé l'intégralité de ses données, il initie la terminaison de la connection par le biais d'un flag FIN. Le récepteur répond avec un ACK. Cette procédure a lieu dans les deux sens, lorsqu'il n'y a plus de données circulant sur la liaison. Cette fermeture gracieuse indique que la communication a eu lieu avec succès. Au contraire, la présence du flag RST indique qu'il y a eu un problème de transmission.
 
 > L'initialisation et la terminaison de connection sont détaillées dans [RFC 793](https://datatracker.ietf.org/doc/html/rfc793)
