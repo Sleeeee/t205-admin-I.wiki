@@ -50,6 +50,8 @@ Pour résoudre le problème, il suffit d'autoriser la récursion pour les adress
 
 La connectivité est maintenant rétablie, et les clients peuvent désormais joindre des machines internes et externe via leur nom, notamment ```www.google.com``` et ```www.woodytoys.lab```.
 
+![DNS1 PROP01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_prop01.png)
+
 ![DNS1 PROP02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_prop02.png)
 
 # Situation 2
