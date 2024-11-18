@@ -25,6 +25,15 @@ Ensuite, il peut être intéressant de vérifier le résultat de cette même com
 
 Le serveur de noms renvoie ici l'adresse IPv4 correspondant à la machine demandée. Il n'y a donc à priori pas de problème à déclarer au niveau du server ```soa```, et nous pouvons nous concentrer nos recherches sur le résolveur.
 
+### Diagnostic du résolveur
+Les premières analyses à effectuer sur la machine ```resolver``` sont les commandes ```ps -A``` ainsi que ```netstat -lnptu```. Voici les résultats obtenus : 
+
+![DNS1 COL04](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_col04.png)
+
+![DNS1 COL05](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_col05.png)
+
+![DNS1 COL06](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_col06.png)
+
 ## Description du problème
 
 ## Proposition de solution
