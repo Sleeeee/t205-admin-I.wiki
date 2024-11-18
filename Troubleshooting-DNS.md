@@ -32,11 +32,25 @@ Les premières analyses à effectuer sur la machine ```resolver``` sont les comm
 
 ![DNS1 COL05](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_col05.png)
 
+```ps``` nous indique que ```named``` est actif, et ```netstat``` qu'il écoute bien sur le port 53.
+
+Maintenant que les vérifications rudimentaires sont effectuées, nous pouvons observer la configuration du processus se trouvant dans le fichier situé à l'emplacement ```/etc/bind/named.conf```.
+
 ![DNS1 COL06](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_col06.png)
 
+En observant le fichier de configuration, et particulièrement dans le bloc ```allow-recursion```, on détecte que le résolveur n'autorise la récursion que pour lui-même et le sous-réseau ```192.168.1.0/24```.
+
 ## Description du problème
+L'outil ```dig``` nous a permis de porter notre attention sur la récursion, et grâce à l'analyse du fichier ```named.conf```, il est possible d'affirmer que les problèmes de connexion proviennent d'une erreur de configuration du programme ```named``` sur la machine ```resolver```.
+
+En effet, lorsqu'une machine du réseau interne ```192.168.0.0``` souhaite joindre ```www.google.com``` ou ```www.woodytoys.lab```, elle effectue une requête DNS récursive, qui est adressée par défaut au résolveur (tel qu'annoncé par DHCP). Le processus ```named```, écoutant sur le port 53 correspondant à DNS, traite la requête selon les paramètres disponibles dans son fichier de configuration. Puisque le réseau interne ne figure pas dans les adresses autorisées à effectuer des requêtes récursives, le résolveur n'effectuera pas de requête DNS supplémentaire, et ne récoltera donc pas d'adresse IPv4 correspondant au nom spécifié.
 
 ## Proposition de solution
+Pour résoudre le problème, il suffit d'autoriser la récursion pour les adresses du réseau interne en ajoutant la ligne ```192.168.0.0/24;``` au bloc ```allow-recursion``` du fichier ```/etc/bind/named.conf``` sur la machine ```resolver``` (il n'est plus nécessaire que l'adresse erronée ```192.168.1.0/24``` y figure). Après modification, les commandes ```pkill named```, ```named``` et ```ps -A``` permettent de redémarrer le processus et de s'assurer qu'il est en marche.
+
+La connectivité est maintenant rétablie, et les clients peuvent désormais joindre des machines internes et externe via leur nom, notamment ```www.google.com``` et ```www.woodytoys.lab```.
+
+![DNS1 PROP02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_prop02.png)
 
 # Situation 2
 ## Identification du problème
