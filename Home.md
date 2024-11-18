@@ -1,5 +1,4 @@
 # Contenu
 
-[Notions TCP Avancées](https://github.com/Sleeeee/admin-I/wiki/Notions-TCP-avanc%C3%A9es)
-
-[Troubleshooting DNS](https://github.com/Sleeeee/admin-I/wiki/Troubleshooting-DNS)
+- [Notions TCP Avancées](https://github.com/Sleeeee/admin-I/wiki/Notions-TCP-avanc%C3%A9es)
+- [Troubleshooting DNS](https://github.com/Sleeeee/admin-I/wiki/Troubleshooting-DNS)
