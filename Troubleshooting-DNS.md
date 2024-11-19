@@ -70,9 +70,15 @@ Voici le résultat obtenu par l'exécution de la commande ```ifconfig eth0``` de
 On remarque que l'interface ```eth0``` possède bien une adresse IPv4, à savoir ```192.168.0.10```.
 
 ### Capture de traces sur le réseau
-Étant donné que la tentative de ```ping``` a pris un certain temps avant de revenir à l'hôte avec une réponse négative, il peut être intéressant de creuser au niveau de la propagation du message dans le réseau. Voici une partie de la [capture]() effectuée avec ```Wireshark``` sur le lien entre l'hôte ```direction``` sur l'interface ```eth0``` et le switch sur l'interface ```e6``` lors de l'exécution de la commande ```ping www.woodytoys.lab``` : 
+Étant donné que la tentative de ```ping``` a pris un certain temps avant de revenir à l'hôte avec une réponse négative, il peut être intéressant de creuser au niveau de la propagation du message dans le réseau. Voici une partie de la [capture](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/captures/dns2_direction_switch.pcapng) effectuée avec ```Wireshark``` sur le lien entre l'hôte ```direction``` sur l'interface ```eth0``` et le switch sur l'interface ```e6``` lors de l'exécution de la commande ```ping www.woodytoys.lab``` : 
 
 ![DNS2 COL02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_col02.png)
+
+Nous pouvons affirmer que les requêtes DNS sont correctement dirigées vers ```192.168.0.2```, mais ce dernier revient vers le client avec une erreur ```Server failure```, indiquant que le problème se trouve certainement du côté des serveurs impliqués dans le protocole DNS.
+
+Une deuxième capture ```Wireshark``` a été effectuée sur le lien entre l'interface ```eth0``` de la machine ```resolver``` et l'interface ```e5``` du switch, toujours en exécutant la commande ```ping www.woodytoys.lab``` : 
+
+![]()
 
 ## Description du problème
 ## Proposition de solution
