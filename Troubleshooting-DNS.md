@@ -1,6 +1,6 @@
 # Situation 1
 ## Identification du problème
-Les clients n'arrivent pas à joindre des domaines distants sur base de leurs noms, que ce soit en interne ou sur Internet.
+Les clients n'arrivent pas à joindre des domaines sur base de leurs noms, que ce soit en interne ou sur Internet.
 
 ![DNS1 ID01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns1_id01.png)
 
@@ -56,7 +56,24 @@ La connectivité est maintenant rétablie, et les clients peuvent désormais joi
 
 # Situation 2
 ## Identification du problème
+D'un point de vue extérieur, le problème est similaire à la situation précédente. Les clients n'arrivent pas à joindre des domaines sur base de leurs noms, que ce soit en interne ou sur Internet. On distingue ici cependant un délai notable avant la réception du message d'erreur.
+
+![DNS2 ID01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_id01.png)
+
 ## Collecte des symptômes
+### Vérification de l'IP client
+Voici le résultat obtenu par l'exécution de la commande ```ifconfig eth0``` depuis l'hôte ```direction```
+
+![DNS2 COL01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_col01.png)
+
+
+On remarque que l'interface ```eth0``` possède bien une adresse IPv4, à savoir ```192.168.0.10```.
+
+### Capture de traces sur le réseau
+Étant donné que la tentative de ```ping``` a pris un certain temps avant de revenir à l'hôte avec une réponse négative, il peut être intéressant de creuser au niveau de la propagation du message dans le réseau. Voici une partie de la [capture]() effectuée avec ```Wireshark``` sur le lien entre l'hôte ```direction``` sur l'interface ```eth0``` et le switch sur l'interface ```e6``` lors de l'exécution de la commande ```ping www.woodytoys.lab``` : 
+
+![DNS2 COL02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_col02.png)
+
 ## Description du problème
 ## Proposition de solution
 
