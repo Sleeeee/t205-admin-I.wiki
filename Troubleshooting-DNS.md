@@ -56,19 +56,13 @@ La connectivité est maintenant rétablie, et les clients peuvent désormais joi
 
 # Situation 2
 ## Identification du problème
-D'un point de vue extérieur, le problème est similaire à la situation précédente. Les clients n'arrivent pas à joindre des domaines sur base de leurs noms, que ce soit en interne ou sur Internet. On distingue ici cependant un délai notable avant la réception du message d'erreur.
+Le client arrive à joindre des domaines distants, mais pas des machines de l'entreprise. Notons que lorsqu'on cherche à atteindre une machine du réseau interne, un délai notable est remarqué avant la réception du message d'erreur.
+
+![DNS2 ID02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_id02.png)
 
 ![DNS2 ID01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_id01.png)
 
 ## Collecte des symptômes
-### Vérification de l'IP client
-Voici le résultat obtenu par l'exécution de la commande ```ifconfig eth0``` depuis l'hôte ```direction```
-
-![DNS2 COL01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_col01.png)
-
-
-On remarque que l'interface ```eth0``` possède bien une adresse IPv4, à savoir ```192.168.0.10```.
-
 ### Capture de traces sur le réseau
 Étant donné que la tentative de ```ping``` a pris un certain temps avant de revenir à l'hôte avec une réponse négative, il peut être intéressant de creuser au niveau de la propagation du message dans le réseau. Voici une partie de la [capture](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/captures/dns2_direction_switch.pcapng) effectuée avec ```Wireshark``` sur le lien entre l'hôte ```direction``` sur l'interface ```eth0``` et le switch sur l'interface ```e6``` lors de l'exécution de la commande ```ping www.woodytoys.lab``` : 
 
@@ -76,9 +70,9 @@ On remarque que l'interface ```eth0``` possède bien une adresse IPv4, à savoir
 
 Nous pouvons affirmer que les requêtes DNS sont correctement dirigées vers ```192.168.0.2```, mais ce dernier revient vers le client avec une erreur ```Server failure```, indiquant que le problème se trouve certainement du côté des serveurs impliqués dans le protocole DNS.
 
-Une deuxième capture ```Wireshark``` a été effectuée sur le lien entre l'interface ```eth0``` de la machine ```resolver``` et l'interface ```e5``` du switch, toujours en exécutant la commande ```ping www.woodytoys.lab``` : 
+Une deuxième [capture](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/captures/dns2_resolver_switch.pcapng) ```Wireshark``` a été effectuée sur le lien entre l'interface ```eth0``` de la machine ```resolver``` et l'interface ```e5``` du switch, toujours en exécutant la commande ```ping www.woodytoys.lab``` : 
 
-![]()
+![DNS2 COL01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_col01.png)
 
 ## Description du problème
 ## Proposition de solution
