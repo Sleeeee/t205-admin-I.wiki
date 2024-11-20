@@ -121,7 +121,7 @@ Le bon fonctionnement du serveur de noms interne peut quant à lui être validé
 
 ![DNS3 COL02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col02.png)
 
-Cette vérification permet de focaliser les analyses suivantes sur la machine `resolver`.
+Cette validation permet de focaliser les analyses suivantes sur la machine `resolver`.
 
 ### Capture de trace sur le réseau
 Avec l'outil `Wireshark`, un [échange DNS](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/captures/dns3_resolver_switch.pcapng) a été capturé sur le lien entre l'interface `eth0` de la machine `resolver` et l'interface `e5` du switch, lors de l'exécution de la commande `ping www.woodytoys.lab` sur la machine `direction`.
