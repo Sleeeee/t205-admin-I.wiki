@@ -135,7 +135,21 @@ Les paquets 3 et 4 identifient la demande du client d'obtenir une adresse IPv4 o
 
 ![DNS3 COL04](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col04.png)
 
-On remarque directement que seule le comportement pour la zone racine "." est spécifié.
+On remarque directement que seule le comportement pour la zone racine "." est spécifié. Le résolveur a la bonne directive d'agir en `type hint` (effectuer des requêtes récursives).
 
 ## Description du problème
+L'utilitaire `dig` a permis de concentrer nos recherches sur le fonctionnement de la machine `resolver`, et le logiciel `Wireshark` a pu confirmer les soupçons d'un adressage erroné. Afficher la configuration permet de déterminer la source exacte du problème.
+
+Lorsqu'un des postes clients tente de joindre une machine du réseau local, elle adresse une requête DNS au résolveur. Le processus `named`, écoutant sur le port 53 lié au protocole DNS, va alors analyser la zone correspondant à l'adresse demandée, et consulter sa configuration afin d'envoyer une requête au serveur de noms correspondant. Le problème est que seule la zone racine est configurée sur `resolver`, ce qui signifie que peu importe la requête effectuée, le résolveur consultera Internet pour obtenir une réponse. Il n'a donc aucune instruction lui indiquant de consulter le serveur de noms interne. Ne trouvant pas la machine `www.woodytoys.lab` sur Internet, le résolveur répondra donc au client avec un message d'erreur.
+
 ## Proposition de solution
+Le problème est résolu en indiquant au processus `named` de la machine `resolver` qu'il doit transférer les requêtes DNS internes vers le serveur de noms `soa` en `192.168.0.3`. Pour ce faire, il faut ajouter le bloc d'instructions suivant au fichier `/etc/bind/named.conf` : 
+```
+zone "woodytoys.lab." IN {
+    type forward;
+    forwarders { 192.168.0.3; };
+};
+```
+Après avoir redémarré le processus traitant les requêtes DNS grâces aux commandes `pkill named` et `named`, les clients ont désormais la capacité de joindre les serveurs de la zone interne.
+
+![DNS3 PROP01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_prop01.png)
