@@ -97,7 +97,7 @@ Lorsque le client adresse une requête DNS interne au résolveur, ce dernier ana
 ## Proposition de solution
 Le problème peut être résolu en adaptant la configuration du fichier `/etc/bind/named.conf` de la machine `soa`. Il suffit d'ajouter l'instruction `192.168.0.3;` dans le bloc `listen-on` en ligne 9, puis de redémarrer le processus avec la commande `pkill named` suivie de `named`.
 
-Les client ont maintenant la possibilité d'atteindre le serveur de noms de `woodytoys.lab` pour la résolution de noms interne.
+Les client ont maintenant la possibilité d'atteindre le serveur de noms de `woodytoys.lab` pour la résolution de noms internes.
 
 ![DNS2 PROP01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns2_prop01.png)
 
