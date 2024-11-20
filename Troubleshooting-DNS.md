@@ -1,3 +1,6 @@
+Auteur : STAS Justin - 2TM1
+Date : 20/11/2024
+
 # Situation 1
 ## Identification du problème
 Les clients n'arrivent pas à joindre des domaines sur base de leurs noms, que ce soit en interne ou sur Internet.
