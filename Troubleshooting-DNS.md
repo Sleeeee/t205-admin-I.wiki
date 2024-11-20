@@ -1,5 +1,5 @@
-Auteur : STAS Justin - 2TM1
-Date : 20/11/2024
+- Auteur : STAS Justin - 2TM1
+- Date : 20/11/2024
 
 # Situation 1
 ## Identification du problème
