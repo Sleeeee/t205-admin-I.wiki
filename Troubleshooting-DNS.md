@@ -103,6 +103,39 @@ Les client ont maintenant la possibilité d'atteindre le serveur de noms de `woo
 
 # Situation 3
 ## Identification du problème
+Les clients parviennent à joindre correctement des domaines distants. Ils n'arrivent cependant pas à atteindre des machines du réseau local sur base de leur nom.
+
+![DNS3 ID02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_id02.png)
+
+![DNS3 ID01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_id01.png)
+
 ## Collecte des symptômes
+### Vérification du fonctionnement de requêtes DNS internes
+La première étape de troubleshooting effectuée est la commande `dig @192.168.0.2 www.woodytoys.lab` . Elle permet de vérifier le bon fonctionnement du résolveur. Voici le résultat obtenu : 
+
+![DNS3 COL01](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col01.png)
+
+On aperçoit que l'autorité ayant répondu à la requête DNS est un root server. Une requête interne n'est pas supposée se tourner vers Internet, ce qui démontre une erreur d'adressage de la requête.
+
+Le bon fonctionnement du serveur de noms interne peut quant à lui être validé par l'exécution de la commande `dig @192.168.0.3 www.woodytoys.lab`, qui répond de manière convaincante à la requête effectuée.
+
+![DNS3 COL02](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col02.png)
+
+Cette vérification permet de focaliser les analyses suivantes sur la machine `resolver`.
+
+### Capture de trace sur le réseau
+Avec l'outil `Wireshark`, un [échange DNS](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/captures/dns3_resolver_switch.pcapng) a été capturé sur le lien entre l'interface `eth0` de la machine `resolver` et l'interface `e5` du switch, lors de l'exécution de la commande `ping www.woodytoys.lab` sur la machine `direction`.
+
+![DNS3 COL03](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col03.png)
+
+Les paquets 3 et 4 identifient la demande d'une adresse IPv4 ou IPv6 du client. La première réaction du résolveur est de s'adresser aux root servers pour obtenir un serveur de noms autoritaire pour la zone `lab.` . Cette réaction diffère de nos attentes, car le résolveur aurait dû adresser sa première requête à la machine `soa` en `192.168.0.3`.
+
+### Analyse de la configuration de `resolver`
+Étant donné que le résolveur n'adresse pas ses requêtes internes au bon serveur de noms, il peut être judicieux de procéder à la vérification de la configuration du processus `named` (localisée en `/etc/bind/named.conf`) et de son comportement pour la zone `woodytoys.lab.` .
+
+![DNS3 COL04](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col04.png)
+
+On remarque directement que seule le comportement pour la zone racine "." est spécifié.
+
 ## Description du problème
 ## Proposition de solution
