@@ -128,7 +128,7 @@ Avec l'outil `Wireshark`, un [échange DNS](https://github.com/Sleeeee/admin-I/b
 
 ![DNS3 COL03](https://github.com/Sleeeee/admin-I/blob/main/troubleshooting_dns/images/dns3_col03.png)
 
-Les paquets 3 et 4 identifient la demande d'une adresse IPv4 ou IPv6 du client. La première réaction du résolveur est de s'adresser aux root servers pour obtenir un serveur de noms autoritaire pour la zone `lab.` . Cette réaction diffère de nos attentes, car le résolveur aurait dû adresser sa première requête à la machine `soa` en `192.168.0.3`.
+Les paquets 3 et 4 identifient la demande du client d'obtenir une adresse IPv4 ou IPv6 correspondant à la machine `www.woodytoys.lab`. La première réaction du résolveur est de s'adresser aux root servers pour obtenir un serveur de noms autoritaire pour la zone `lab.` . Cette réaction diffère de nos attentes, car le résolveur aurait dû adresser sa première requête à la machine `soa` en `192.168.0.3`.
 
 ### Analyse de la configuration de `resolver`
 Étant donné que le résolveur n'adresse pas ses requêtes internes au bon serveur de noms, il peut être judicieux de procéder à la vérification de la configuration du processus `named` (localisée en `/etc/bind/named.conf`) et de son comportement pour la zone `woodytoys.lab.` .
