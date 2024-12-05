@@ -32,7 +32,17 @@ Maintenant que nous disposons de l'information que le port 8000 est également r
 Le résultat est identique dans les deux cas. C'est bien la page HTML du blog qui est affiché même si l'on demande `www`.
 
 ### Diagnostic d'Apache
-Puisque les deux pages web sont visiblement disponibles, mais qu'elles ne sont pas envoyées dans les bonnes situations,
+Puisque les deux pages web sont visiblement disponibles, mais qu'elles ne sont pas envoyées dans les bonnes situations, il est nécessaire de collecter plus d'informations sur le comportement d'Apache. Pour cela, nous exécutons dans un premier temps la commande `apache2ctl -S`, qui nous retourne ce résultat : 
+
+![WEB1 COL04]()
+
+Il est dès lors assez évident de remarquer que
+
+Maintenant que nous savons que le problème se situe au niveau de la configuration des `VirtualHosts`, nous pouvons afficher les fichiers concernés grâce au programme `cat`.
+
+![WEB1 COL05]()
+
+![WEB1 COL06]()
 
 ## Description du problème
 ## Proposition de solution
