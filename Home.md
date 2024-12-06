@@ -2,3 +2,4 @@
 
 - [Notions TCP Avancées](https://github.com/Sleeeee/admin-I/wiki/Notions-TCP-avanc%C3%A9es)
 - [Troubleshooting DNS](https://github.com/Sleeeee/admin-I/wiki/Troubleshooting-DNS)
+- [Troubleshooting Web](https://github.com/Sleeeee/t205-admin-I/wiki/Troubleshooting-Web)
