@@ -28,7 +28,7 @@ Bien que nous avons déjà validé que le serveur renvoie des réponses HTTP val
 
 ![WEB1 COL02](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col02.png)
 
-Ces deux commandes permettent de valider que plusieurs processus sont en train de tourner sur la machine, mais également d'indiquer qu'Apache est à l'écoute sur deux ports TCP : 80 et 8000.
+Ces deux commandes permettent de valider que plusieurs processus Apache sont en train de tourner sur la machine, mais également d'indiquer que le programme est à l'écoute sur deux ports TCP : 80 et 8000.
 
 ### Retour au client
 Maintenant que nous disposons de l'information que le port 8000 est également réservé au logiciel Apache, nous pouvons retourner du côté du client afin d'observer le résultat d'une requête dirigée vers celui-ci, en exécutant les commandes `links http://www.woodytoys.lab:8000` et `links http://blog.woodytoys.lab:8000`.
@@ -51,7 +51,7 @@ Maintenant que nous savons que le problème se situe au niveau de la configurati
 ![WEB1 COL06](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col06.png)
 
 ## Description du problème
-Apache était correctement configuré pour écouter sur deux ports (80 et 8000), mais les `VirtualHosts` n'écoutaient chacun que sur un seul port. De ce fait, lorsqu'on s'adresse à `http://blog.woodytoys.lab:80`, il n'y a aucun site à renvoyer concernant ce nom sur ce port. Apache renvoie donc `www`, le site par défaut, qui est également le seul à écouter sur le port 80. Idem lorsqu'on demande `http://blog.woodytoys.lab:8000`, Apache ne trouve pas de site correspondant à ce nom, mais ce port dispose tout de même d'un `VirtualHost`, qui est renvoyé par défaut.
+Apache était correctement configuré pour écouter sur deux ports (80 et 8000), mais les `VirtualHosts` n'écoutaient chacun que sur un seul port. De ce fait, lorsqu'on s'adresse à `http://blog.woodytoys.lab:80`, il n'y a aucun site à renvoyer concernant ce nom sur ce port. Apache renvoie donc `www`, le site par défaut, qui est également le seul à écouter sur le port 80. Idem lorsqu'on demande `http://blog.woodytoys.lab:8000`, Apache ne trouve pas de site correspondant à ce nom, mais ce port dispose tout de même d'un hôte virtuel `www`, qui est renvoyé par défaut.
 
 ## Proposition de solution
 Pour régler ce dysfonctionnement, il est nécessaire au minimum de modifier l'hôte virtuel `blog.woodytoys.lab` en changeant sa balise ouvrante en `<VirtualHost *:80>`. Néanmoins, étant donné qu'Apache est destiné à écouter sur deux ports dans cette configuration, le port 8000 a été rajouté également sur les deux fichiers de configuration d'hôtes virtuels. Les deux balises ouvrantes sont donc maintenant sous ce format : `<VirtualHost *:80 *:8000>`.
@@ -98,7 +98,7 @@ Il n'y a à priori aucune incohérence ici, il a à juste titre plusieurs proces
 
 On remarque que, pour respectivement `www.woodytoys.lab` et `blog.woodytoys.lab`, non seulement des hôtes sont configurés, mais ils sont également activés. Notons ici que bien qu'ils soient configurés, cela ne veut pas dire qu'ils sont corrects.
 
-Le problème initial concernait la page `index.html` de l'hôte virtuel `www.woodytoys.lab` et son incapacité à être chargée par défaut. Nous allons donc afficher la configuration du `VirtualHost` en portant notre attention sur des directives concernant les dossiers/fichiers concernés.
+Le problème initial concernait la page `index.html` de l'hôte virtuel `www.woodytoys.lab` et son incapacité à être chargée par défaut. Nous allons donc afficher la configuration du `VirtualHost` en portant notre attention sur des directives concernant des chemins permettant de localiser les ressources distribuées.
 
 ![WEB2 COL03](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_col03.png)
 
@@ -108,7 +108,7 @@ Pour confirmer nos doutes, listons le contenu du répertoire `/var/www/html/www/
 
 ![WEB2 COL04](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_col04.png)
 
-Nous observons que le dossier ne contient qu'un seul fichier visible : `index.html`.
+Nous observons que le dossier ne contient qu'un seul fichier visible : `index.html`. C'est le contenu de ce dernier qui devrait être renvoyé par défaut lors d'une requête HTTP.
 
 ## Description du problème
 L'erreur à l'origine du problème se trouvait dans la configuration de l'hôte virtuel `www.woodytoys.lab`. En effet, lorsqu'on lui envoie une requête HTTP, il essaye de renvoyer un fichier se trouvant en `/var/www/html/www/home.html`. Cependant, aucun fichier ne correspond à ce chemin, et le serveur ne peut pas trouver de ressource correspondante, ce qui résulte en une erreur 404.
@@ -118,4 +118,4 @@ Pour résoudre le problème, on peut modifier la configuration du fichier `/etc/
 
 Cette directive sert à rectifier le nom de la ressource recherchée par défaut en un nom de fichier existant, et ainsi d'éviter l'erreur 404 renvoyée lorsqu'on s'adresse au nom de domaine sans spécifier la ressource dans la requête.
 
-Après un redémarrage du programme avec `apache2ctl restart`, nous pouvons à présent récupérer la page web avec la commande `links http://www.woodytoys.lab` sans problème.
+Après un redémarrage du programme avec `apache2ctl restart`, nous pouvons à présent récupérer la page web `index.html` avec la commande `links http://www.woodytoys.lab` conformément à nos attentes initiales.
