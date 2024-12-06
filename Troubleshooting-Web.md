@@ -20,7 +20,7 @@ Même si la redirection des pages n'a pas le comportement attendu, aucune erreur
 
 Nous observons effectivement que le nom de machine `blog` pointe vers `www`, et correspondent donc tous les deux à `192.168.0.4`. Nous pouvons désormais nous focaliser sur la machine `www`.
 
-### Diagnostic de `www`
+### Diagnostic de `www`, partie 1
 Bien que nous avons déjà validé que le serveur renvoie des réponses HTTP valides, il peut tout de même être intéressant d'exécuter les programmes `ps` et `netstat`. Voici les résultats affichés : 
 
 ![WEB1 COL01](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col01.png)
@@ -36,7 +36,7 @@ Maintenant que nous disposons de l'information que le port 8000 est également r
 
 Le résultat est identique dans les deux cas. C'est bien la page HTML du blog qui est affiché même si l'on demande `www`.
 
-### Diagnostic d'Apache
+### Diagnostic de `www`, partie 2
 Puisque les deux pages web sont visiblement disponibles, mais qu'elles ne sont pas envoyées dans les bonnes situations, il est nécessaire de collecter plus d'informations sur le comportement d'Apache. Pour cela, nous exécutons dans un premier temps la commande `apache2ctl -S`, qui nous retourne ce résultat : 
 
 ![WEB1 COL04](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col04.png)
@@ -57,7 +57,7 @@ Pour régler ce dysfonctionnement, il est nécessaire au minimum de modifier l'h
 
 Ces modifications ont pour objectif de rendre les deux sites disponibles sur les deux ports. Ainsi, Apache ne devra plus envoyer le site par défaut car il dispose des deux pages sur chaque port. Il pourra donc envoyer la page la plus pertinente en fonction du nom de domaine demandé.
 
-Après avoir relancé le serveur web avec `apache2ctl restart`, on peut constater que la page `www` est désormais disponible via `http://www.woodytoys.lab` et la page `blog' via `http://blog.woodytoys.lab`, et ce, sur les deux ports.
+Après avoir relancé le serveur web avec `apache2ctl restart`, on peut constater que la page `www` est désormais disponible via `http://www.woodytoys.lab` et la page `blog` via `http://blog.woodytoys.lab`, et ce, sur les deux ports.
 
 # Situation 2
 ## Identification du problème
@@ -69,15 +69,15 @@ Après avoir relancé le serveur web avec `apache2ctl restart`, on peut constate
 
 Pour reproduire l'incident, nous exécutons la commande `links http://www.woodytoys.lab` : 
 
-![WEB2 ID01]()
+![WEB2 ID01](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_id01.png)
 
 Nous observons effectivement la réception d'une erreur 404 indiquant que la ressource n'a pas été trouvée. La prochaine étape est de confirmer la bonne réception d'une page web en exécutant `links http://www.woodytoys.lab/index.html` : 
 
-![WEB2 ID03]()
+![WEB2 ID03](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_id03.png)
 
 Le résultat récupéré correspond effectivement à ce à quoi nous nous attendions. Vérifions maintenant le comportement des réponses récupérées lors des requêtes de `http://blog.woodytoys.lab` et `http://blog.woodytoys.lab/index.html` : 
 
-![WEB2 ID02]()
+![WEB2 ID02](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_id02.png)
 
 Le résultat est le même dans les deux cas, il s'agit effectivement de la page du blog. Le dysfonctionnement ne concerne donc à priori que les requêtes adressées à `www.woodytoys.lab`.
 
@@ -85,7 +85,36 @@ Le résultat est le même dans les deux cas, il s'agit effectivement de la page 
 Puisque nous sommes certains que le problème vient du résultat renvoyé par le serveur, nous n'allons pas nous focaliser sur les interactions au niveau du réseau, mais plutôt sur le comportement du serveur `www`.
 
 ### Diagnostic de `www`
-Pour débuter, il est toujours intéressant d'employer les programmes `netstat` et `ps` afin de s'assurer
+Pour débuter, il est toujours intéressant d'employer les programmes `netstat` et `ps` afin de s'assurer que les processus Apache soient bien en train de tourner et d'écouter sur le port TCP 80 (et éventuellement d'autres ports). Voici les résultats reçus : 
+
+![WEB2 COL01](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_col01.png)
+
+Il n'y a à priori aucune incohérence ici, il a à juste titre plusieurs processus Apache, qui écoutent correctement les requêtes destinées au port TCP 80.
+
+Étant donné qu'aucun problème n'est à déclarer du côté de `http://blog.woodytoys.lab`, nous allons chercher un problème lié à l'hôte virtuel `www.woodytoys.lab`. Commençons d'abord par s'assurer qu'il existe effectivement plusieurs `VirtualHosts` existants dans `/etc/apache2/sites-available` et que des liens symboliques sont correctement répertoriés dans `/etc/apache2/sites-enabled` : 
+
+![WEB2 COL02](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_col02.png)
+
+On remarque que, pour respectivement `www.woodytoys.lab` et `blog.woodytoys.lab`, non seulement des hôtes sont configurés, mais ils sont également activés. Notons ici que bien qu'ils soient configurés, cela ne veut pas dire qu'ils sont corrects.
+
+Le problème initial concernait la page `index.html` de l'hôte virtuel `www.woodytoys.lab` et son incapacité à être chargée par défaut. Nous allons donc afficher la configuration du `VirtualHost` en portant notre attention sur des directives concernant les dossiers/fichiers concernés.
+
+![WEB2 COL03](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_col03.png)
+
+L'instruction `DocumentRoot` nous indique que le dossier racine de l'hôte virtuel se situe en `/var/www/html/www/`, et `DirectoryIndex` précise que le document à charger par défaut se nomme `home.html`. 
+
+Pour confirmer nos doutes, listons le contenu du répertoire `/var/www/html/www/` : 
+
+![WEB2 COL04](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web2_col04.png)
+
+Nous observons que le dossier ne contient qu'un seul fichier visible : `index.html`.
 
 ## Description du problème
+L'erreur à l'origine du problème se trouvait dans la configuration de l'hôte virtuel `www.woodytoys.lab`. En effet, lorsqu'on lui envoie une requête HTTP, il essaye de renvoyer un fichier se trouvant en `/var/www/html/www/home.html`. Cependant, aucun fichier ne correspond à ce chemin, et le serveur ne peut pas trouver de ressource correspondante, ce qui résulte en une erreur 404.
+
 ## Proposition de solution
+Pour résoudre le problème, on peut modifier la configuration du fichier `/etc/apache2/sites-available/www-woodytoys-lab`, en remplaçant la valeur de l'instruction `DirectoryIndex` par `index.html`.
+
+Cette directive sert à rectifier le nom de la ressource recherchée par défaut en un nom de fichier existant, et ainsi d'éviter l'erreur 404 renvoyée lorsqu'on s'adresse au nom de domaine sans spécifier la ressource dans la requête.
+
+Après un redémarrage du programme avec `apache2ctl restart`, nous pouvons à présent récupérer la page web avec la commande `links http://www.woodytoys.lab` sans problème.
