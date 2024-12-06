@@ -14,7 +14,8 @@ Pour valider ce dysfonctionnement, utilisons le navigateur Links depuis la machi
 En effet, nous observons que peu importe le nom demandé, c'est la même page web qui est réceptionnée.
 
 ## Collecte des symptomes
-Même si la redirection des pages n'a pas le comportement attendu, aucune erreur n'a été identifiée. Par acquis de conscience, nous allons simplement vérifier que `www.woodytoys.lab' et `blog.woodytoys.lab` pointent correctement vers la même machine en utilisant la commande `dig` depuis le poste `direction` : 
+### Résolution DNS depuis le client
+Même si la redirection des pages n'a pas le comportement attendu, aucune erreur n'a été identifiée. Par acquis de conscience, nous allons simplement vérifier que `www.woodytoys.lab` et `blog.woodytoys.lab` pointent correctement vers la même machine en utilisant la commande `dig` depuis le poste `direction` : 
 
 ![WEB1 COL07](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col07.png)
 
@@ -27,14 +28,14 @@ Bien que nous avons déjà validé que le serveur renvoie des réponses HTTP val
 
 ![WEB1 COL02](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col02.png)
 
-Ces deux commandes permettent de valider que plusieurs processus sont en train de tourner sur la machine, mais également d'indiquer qu'Apache est à l'écoute sur deux ports : 80 et 8000.
+Ces deux commandes permettent de valider que plusieurs processus sont en train de tourner sur la machine, mais également d'indiquer qu'Apache est à l'écoute sur deux ports TCP : 80 et 8000.
 
 ### Retour au client
 Maintenant que nous disposons de l'information que le port 8000 est également réservé au logiciel Apache, nous pouvons retourner du côté du client afin d'observer le résultat d'une requête dirigée vers celui-ci, en exécutant les commandes `links http://www.woodytoys.lab:8000` et `links http://blog.woodytoys.lab:8000`.
 
 ![WEB1 COL03](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_web/web1_col03.png)
 
-Le résultat est identique dans les deux cas. C'est bien la page HTML du blog qui est affiché même si l'on demande `www`.
+Le résultat est identique dans les deux cas. C'est bien la page HTML de `blog` qui est affiché même si l'on demande `www`.
 
 ### Diagnostic de `www`, partie 2
 Puisque les deux pages web sont visiblement disponibles, mais qu'elles ne sont pas envoyées dans les bonnes situations, il est nécessaire de collecter plus d'informations sur le comportement d'Apache. Pour cela, nous exécutons dans un premier temps la commande `apache2ctl -S`, qui nous retourne ce résultat : 
