@@ -67,6 +67,25 @@ Après avoir relancé le serveur web avec `apache2ctl restart`, on peut constate
 >
 > Pouvez-vous résoudre ce problème ? "
 
+Pour reproduire l'incident, nous exécutons la commande `links http://www.woodytoys.lab` : 
+
+![WEB2 ID01]()
+
+Nous observons effectivement la réception d'une erreur 404 indiquant que la ressource n'a pas été trouvée. La prochaine étape est de confirmer la bonne réception d'une page web en exécutant `links http://www.woodytoys.lab/index.html` : 
+
+![WEB2 ID03]()
+
+Le résultat récupéré correspond effectivement à ce à quoi nous nous attendions. Vérifions maintenant le comportement des réponses récupérées lors des requêtes de `http://blog.woodytoys.lab` et `http://blog.woodytoys.lab/index.html` : 
+
+![WEB2 ID02]()
+
+Le résultat est le même dans les deux cas, il s'agit effectivement de la page du blog. Le dysfonctionnement ne concerne donc à priori que les requêtes adressées à `www.woodytoys.lab`.
+
 ## Collecte des symptomes
+Puisque nous sommes certains que le problème vient du résultat renvoyé par le serveur, nous n'allons pas nous focaliser sur les interactions au niveau du réseau, mais plutôt sur le comportement du serveur `www`.
+
+### Diagnostic de `www`
+Pour débuter, il est toujours intéressant d'employer les programmes `netstat` et `ps` afin de s'assurer
+
 ## Description du problème
 ## Proposition de solution
