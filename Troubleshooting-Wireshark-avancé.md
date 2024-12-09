@@ -22,4 +22,18 @@ Ci-dessous sont répertoriés les segments relatifs au protocole IMAP :
 
 ![WIRE IMAP](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_wireshark/images/wire_imap.png)
 
-# Hypothèses d'identification du problème
+La machine `mail.woodytoys.lab` indique qu'elle est prête à recevoir des données et s'annonce comme un serveur Dovecot tournant sur Ubuntu. Il permet la récupération de mails grâce à `IMAP4rev1`, et transporte les données d'authentification en clair.
+
+Le client tente d'abord d'employer le mécanisme `AUTHENTICATE PLAIN` en envoyant ses informations d'identifications encodées en Base64. Le serveur lui refuse l'accès car les informations entrées ne correspondent pas à celles dont il dispose. Comme sa première requête n'a pas fonctionné, le client tente de s'authentifier via le mécanisme `LOGIN` également supporté par le serveur. Malheureusement, cette tentative n'a pas plus de succès.
+
+# Hypothèses d'identification des problèmes
+Étant donné que le directeur ne peut ni recevoir, ni envoyer de mail, il est assez probable qu'il y ait en réalité deux problèmes, car le serveur IMAP/POP est bien distinct du serveur IMAP, bien que tournant à priori sur la même machine `mail.woodytoys.lab`.
+
+## Récupération de mails
+Pour consulter ses mails, le client utilise le protocole IMAP. Il parvient à joindre le serveur, mais son authentification est refusée avec le code `AUTHENTICATIONFAILED`. Plusieurs hypothèses sont maintenant plausibles : 
+### Erreur de localisation des données
+### Codes erronés 
+
+D'autres hypothèses telles qu'une absence de support de la méthode d'authentification ou des erreurs de permissions seraient à exclure car il est peu probable que le code d'erreur corresponde à celui récupéré dans notre cas.
+
+## Envoi de mails
