@@ -51,7 +51,7 @@ Une tentative de connexion à l'utilisateur `toto` sur `mail.woodytoys.lab` pour
 ### Erreur de localisation des données
 Une autre possibilité serait que Dovecot n'ait pas correctement accès aux informations des utilisateurs systèmes. Si le serveur IMAP ne possède pas d'informations (ou des informations erronées) permettant d'authentifier un utilisateur, il est logique qu'il ne lui octroie pas d'accès plutôt que de le laisser entrer par défaut.
 
-Une piste de résolution pourrait se trouver dans le fichier `/etc/dovecot/dovecot.conf` (ou dans les fichiers externes que celui-ci importe), et plus particulièrement au niveau des instructions suivantes : 
+Une piste de résolution pourrait se trouver dans le fichier `/etc/dovecot/dovecot.conf` (ou dans les fichiers externes que celui-ci importe), et plus particulièrement au niveau des instructions indiquant la localisation des données des utilisateurs. Voici à quoi cette section devrait ressembler : 
 ```
 passdb {
   driver = shadow
