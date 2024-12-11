@@ -45,15 +45,23 @@ TLS 1.3 est aujourd'hui la version la plus récente et robuste du protocole. Cet
 
 ## Fonctionnement
 L'échange TLS est caractérisé par deux phases : 
-- La poignée de main/handshake, lors de laquelle le serveur procure son certificat permettant de vérifier son identité
+- La poignée de main/handshake, servant à initier la session, lors de laquelle le serveur procure son certificat permettant de vérifier son identité
 - Le transfert de données chiffrées sous forme de Records, et dont l'intégrité est protégée par un Message Authentication Code (MAC)
 
 ### Certificats
 Pour parvenir à communiquer via TLS, un serveur a besoin d'une preuve d'identité, permettant au client de s'assurer que son interlocuteur est réellement qui il prétend être. Pour cela, TLS emploie des certificats (SSL également, d'où la persistence de l'expression SSL certificate).
 
-Les certificats sont générés par des autorités tierces (Certificate Authorities ou CA), et octroyés après validation de l'authenticité du serveur demandant. Un certificat contient des champs tels que le nom de domaine, la CA correspondante et sa signature, et une clé publique <sup>[[7]](#bib7)</sup> .
+Les certificats sont générés par des autorités tierces (Certificate Authorities ou CA) telles que [Let's Encrypt](https://letsencrypt.org/) ou [GlobalSign](https://www.globalsign.com), et octroyés après validation de l'authenticité du serveur demandant. Un certificat contient des champs tels que le nom de domaine, la CA correspondante et sa signature, et une clé publique <sup>[[7]](#bib7)</sup> .
 
 ### <a id="tls-handshake">Handshake</a>
+
+L'initialisation de la session TLS, représentée par une four-way handhsake (poignée de main en quatre étapes). Elle a pour objectifs de négocier les algorithmes de chiffrement utilisés lors de la session, de valider l'authenticité du serveur (grâce à son certificat), et s'échanger les clés cryptographiques qui seront utilisées lors du transfert de données <sup>[[8]](#bib8)</sup> . Voici les échanges effectués lors cette four-way handshake : 
+- ClientHello
+- ServerHello / Certificate
+- x
+- x
+
+Notons que les étapes de la poignée de main peuvent varier selon la nature de l'échange TLS. Par exemple, certains environnements nécessitent aussi une authentification du client (via son propre certificat) , et/ou le premier record pourrait être réceptionné avant le ServerHello si la mécanique 0-RTT est disponible.
 
 ### Message Authentication code (MAC)
 
@@ -69,6 +77,6 @@ Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins 
 - Qualys, Inc. - <a id="bib5">[SSL Pulse](https://www.ssllabs.com/ssl-pulse/)</a> <sup>[5]</sup>
 - Networking4All - <a id="bib6">[What are cipher suites?](https://www.networking4all.com/en/support/faq/what-are-cipher-suites)</a> <sup>[6]</sup>
 - Amazon Web Services, Inc. - <a id="bib7">[What is an SSL/TLS Certificate?](https://aws.amazon.com/what-is/ssl-certificate/)</a> <sup>[7]</sup>
+- Olivier Bonaventure - <a id="bib8">[Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)</a> <sup>[8]</sup>
 - Richard Barnes (Mozilla Corporation) - [The POODLE Attack and the End of SSL 3.0](https://blog.mozilla.org/security/2014/10/14/the-poodle-attack-and-the-end-of-ssl-3-0/)
-- Olivier Bonaventure - [Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)
 - Cloudflare, Inc. - [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/)
