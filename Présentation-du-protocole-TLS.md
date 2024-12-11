@@ -39,12 +39,23 @@ Depuis sa publication initiale, TLS 1.2 a subi des améliorations visant à cons
 En août 2018, le [RFC 8446](https://datatracker.ietf.org/doc/html/rfc8446) annonce l'arrivée de TLS 1.3, avec un grand nombre d'améliorations, notamment : 
 - La dépréciation d'un bon nombre d'algorithmes de chiffrement (MD5, SHA-224, ...) et fonctionnalités (compression, renégociation) devenus obsolètes
 - La séparation des mécanismes d'authentification et d'échange de clés au niveau des cipher suites (ensemble prédéfini d'algorithmes de chiffrement <sup>[[6]](#bib6)</sup>)
-- L'instauration du mode [0-RTT](https://techdocs.akamai.com/property-mgr/docs/early-data-0rtt) (Zero Round-Trip Time) permettant au client récemment authentifié d'envoyer des paquets de données pendant l'initialisation de la session TLS (handshake). Cette addition élimine la nécessité d'attendre la réponse du serveur avant d'émettre des données, mais le protocole devient alors sensible à de potentielles attaques Replay (duplication de paquets).
+- L'instauration du mode [0-RTT](https://techdocs.akamai.com/property-mgr/docs/early-data-0rtt) (Zero Round-Trip Time) permettant au client récemment authentifié d'envoyer des paquets de données pendant l'initialisation de la session TLS ([handshake](#tls-handshake)). Cette addition élimine la nécessité d'attendre la réponse du serveur avant d'émettre des données, mais le protocole devient alors sensible à de potentielles attaques Replay (duplication de paquets).
 
 TLS 1.3 est aujourd'hui la version la plus récente et robuste du protocole. Cette dernière est supportée à 70.1% en date du 02 mai 2024 <sup>[[5]](#bib5)</sup>.
 
 ## Fonctionnement
+L'échange TLS est caractérisé par deux phases : 
+- La poignée de main/handshake, lors de laquelle le serveur procure son certificat permettant de vérifier son identité
+- Le transfert de données chiffrées sous forme de Records, et dont l'intégrité est protégée par un Message Authentication Code (MAC)
 
+### Certificats
+Pour parvenir à communiquer via TLS, un serveur a besoin d'une preuve d'identité, permettant au client de s'assurer que son interlocuteur est réellement qui il prétend être. Pour cela, TLS emploie des certificats (SSL également, d'où la persistence de l'expression SSL certificate).
+
+Les certificats sont générés par des autorités tierces (Certificate Authorities ou CA), et octroyés après validation de l'authenticité du serveur demandant. Un certificat contient des champs tels que le nom de domaine, la CA correspondante et sa signature, et une clé publique <sup>[[7]](#bib7)</sup> .
+
+### <a id="tls-handshake">Handshake</a>
+
+### Message Authentication code (MAC)
 
 ## Alternatives
 Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins similaires ou légèrement différents. En voici une liste non exhaustive : 
@@ -55,9 +66,9 @@ Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins 
 - IBM - <a id="bib2">[A high level view of TLS/SSL](https://www.ibm.com/docs/en/informix-servers/15.0.0?topic=tls-high-level-view-tlsssl)</a> <sup>[2]</sup>
 - Wikipedia - <a id="bib3">[Transport Layer Security](https://en.wikipedia.org/wiki/Transport_Layer_Security)</a> <sup>[3]</sup>
 - Phillip Hallam-Baker - <a id="bib4">[Crypto Standards v.s. Engineering habits](https://www.metzdowd.com/pipermail/cryptography/2013-October/018041.html)</a> <sup>[4]</sup>
-- Qualys Inc - <a id="bib5">[SSL Pulse](https://www.ssllabs.com/ssl-pulse/)</a> <sup>[5]</sup>
-- Networking4All - [What are cipher suites?](https://www.networking4all.com/en/support/faq/what-are-cipher-suites)
+- Qualys, Inc. - <a id="bib5">[SSL Pulse](https://www.ssllabs.com/ssl-pulse/)</a> <sup>[5]</sup>
+- Networking4All - <a id="bib6">[What are cipher suites?](https://www.networking4all.com/en/support/faq/what-are-cipher-suites)</a> <sup>[6]</sup>
+- Amazon Web Services, Inc. - <a id="bib7">[What is an SSL/TLS Certificate?](https://aws.amazon.com/what-is/ssl-certificate/)</a> <sup>[7]</sup>
 - Richard Barnes (Mozilla Corporation) - [The POODLE Attack and the End of SSL 3.0](https://blog.mozilla.org/security/2014/10/14/the-poodle-attack-and-the-end-of-ssl-3-0/)
 - Olivier Bonaventure - [Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)
-- Amazon Web Services - [What's the difference between SSL and TLS?](https://aws.amazon.com/compare/the-difference-between-ssl-and-tls/)
-- [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/)
+- Cloudflare, Inc. - [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/)
