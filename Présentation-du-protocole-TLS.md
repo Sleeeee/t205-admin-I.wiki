@@ -41,7 +41,7 @@ En août 2018, le [RFC 8446](https://datatracker.ietf.org/doc/html/rfc8446) anno
 - La séparation des mécanismes d'authentification et d'échange de clés au niveau des cipher suites (ensemble prédéfini d'algorithmes de chiffrement <sup>[[6]](#bib6)</sup>)
 - L'instauration du mode [0-RTT](https://techdocs.akamai.com/property-mgr/docs/early-data-0rtt) (Zero Round-Trip Time) permettant au client récemment authentifié d'envoyer des paquets de données pendant l'initialisation de la session TLS ([handshake](#tls-handshake)). Cette addition élimine la nécessité d'attendre la réponse du serveur avant d'émettre des données, mais le protocole devient alors sensible à de potentielles attaques Replay (duplication de paquets).
 
-TLS 1.3 est aujourd'hui la version la plus récente et robuste du protocole. Cette dernière est supportée à 70.1% en date du 02 mai 2024 <sup>[[5]](#bib5)</sup>.
+TLS 1.3 est aujourd'hui la version la plus récente et robuste du protocole. Cette dernière est supportée à 70.1% en date du 02 mai 2024 <sup>[[5]](#bib5)</sup>. Aujourd'hui, elle ne supporte que des algorithmes dont aucune vulnérabilité n'est connue. Malheureusement, il n'est pas à écarter l'option que des failles soient découvertes, et que TLS 1.3 devienne obsolète.
 
 ## Fonctionnement
 L'échange TLS est caractérisé par deux phases : 
@@ -71,11 +71,15 @@ Comme expliqué ci-dessus, plusieurs clés interviennent lors de la four-way han
 - Clés de session : Le serveur et le client partagent une paire de clés symmétriques (deux clés identiques), qu'ils utilisent à la fois pour chiffrer et déchiffrer les Records.
 
 ### Message Authentication code (MAC)
-Une fois que la session est initiée, le client et le serveur peuvent à présent envoyer et recevoir des données. Pour vérifier la validité de l'information, chaque Record sera accompagné d'un code d'authentification ou MAC. Le récepteur calculera 
+Une fois que la session est initiée, le client et le serveur peuvent à présent envoyer et recevoir des données. Pour vérifier la validité de l'information, chaque Record sera accompagné d'un code d'authentification ou MAC. Lorsque le récepteur reçoit le message, il aura comme tâche de calculer son MAC en employant sa clé de session, afin d'assurer qu'il correspond à celui inclus dans le Record.
+
+Les deux partis doivent se mettre d'accord sur la méthode employée pour calculer les MAC. Les algorithmes MAC-then-Encrypt ou Encrypt-then-MAC indiquent l'ordre des opérations à effectuer, soit calculer le MAC en premier, soit le chiffrement d'abord. Notons qu'avec MAC-then-Encrypt, si le MAC n'est pas valide (pour quelconque raison), le récepteur aura effectué deux opérations avant de se débarasser du message. Encrypt-then-MAC propose une solution permettant d'écarter directement les Records altérés <sup>[[8]](#bib8)</sup> .
 
 ## Alternatives
-Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins similaires ou légèrement différents. En voici une liste non exhaustive : 
-- DTLS (Datagram Transport Layer Security)
+TLS est naturellement un standard très répandu dans le domaine des échanges applicatifs chiffrés. Cependant, il existe plusieurs alternatives permettant de répondre à des besoins similaires ou légèrement différents. En voici une liste non exhaustive : 
+- DTLS, Datagram Transport Layer Security (initialement décrit dans [RFC 4347](https://www.rfc-editor.org/rfc/rfc4347)) : tourne sur UDP, et offre donc un support pour différents protocoles applicatifs tels que SIP (Session Initiation Protocol).
+- QUIC : protocole développé par Google pour permettre à HTTP de tourner par dessus UDP, utilisant un chiffrement similaire à TLS, et permettant de limiter la quantité d'information nécessaire à établir la connexion (assez lourde avec TCP).
+- SSH, Secure Shell (initialement décrit dans [RFC 4253](https://datatracker.ietf.org/doc/html/rfc4253)) : offre un canal de communication chiffré dans un environnement non sécurisé.
 
 ## Bibliographie
 - Internet Society - <a id="bib1">[TLS Basics](https://www.internetsociety.org/deploy360/tls/basics/)</a> <sup>[1]</sup>
