@@ -86,16 +86,16 @@ TLS est naturellement un standard très répandu dans le domaine des échanges a
 Ces protocoles, mais également bien d'autres plus ou moins répandus, permettent d'assurer différents types de communication de manière sécurisée. Notons qu'aucun n'a réellement pour objectif de remplacer TLS, qui dispose de ses cas d'usage bien définis, mais plutôt d'étendre les possibilités pour couvrir un maximum de cas de figure, et ainsi procurer des options sécurisées quels que soient les besoins de l'application.
 
 ## Bibliographie
-- Internet Society - <a id="bib1">[TLS Basics](https://www.internetsociety.org/deploy360/tls/basics/)</a> <sup>[1]</sup>
-- IBM - <a id="bib2">[A high level view of TLS/SSL](https://www.ibm.com/docs/en/informix-servers/15.0.0?topic=tls-high-level-view-tlsssl)</a> <sup>[2]</sup>
-- Wikipedia - <a id="bib3">[Transport Layer Security](https://en.wikipedia.org/wiki/Transport_Layer_Security)</a> <sup>[3]</sup>
-- Phillip Hallam-Baker - <a id="bib4">[Crypto Standards v.s. Engineering habits](https://www.metzdowd.com/pipermail/cryptography/2013-October/018041.html)</a> <sup>[4]</sup>
-- Qualys, Inc. - <a id="bib5">[SSL Pulse](https://www.ssllabs.com/ssl-pulse/)</a> <sup>[5]</sup>
-- Networking4All - <a id="bib6">[What are cipher suites?](https://www.networking4all.com/en/support/faq/what-are-cipher-suites)</a> <sup>[6]</sup>
-- Amazon Web Services, Inc. - <a id="bib7">[What is an SSL/TLS Certificate?](https://aws.amazon.com/what-is/ssl-certificate/)</a> <sup>[7]</sup>
-- Olivier Bonaventure - <a id="bib8">[Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)</a> <sup>[8]</sup>
-- Cloudflare, Inc - <a id="bib9">[What happens during a TLS handshake?](https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/)</a> <sup>[9]</sup>
-- OpenSSL - [SSL and TLS Protocols](https://wiki.openssl.org/index.php/SSL_and_TLS_Protocols)
-- [The Illustrated TLS Connection](https://tls12.xargs.org/)
-- Richard Barnes (Mozilla Corporation) - [The POODLE Attack and the End of SSL 3.0](https://blog.mozilla.org/security/2014/10/14/the-poodle-attack-and-the-end-of-ssl-3-0/)
-- Cloudflare, Inc. - [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/)
+- Internet Society - <a id="bib1">[TLS Basics](https://www.internetsociety.org/deploy360/tls/basics/)</a> <sup>[1]</sup> - Visité le 10/12/2024
+- IBM - <a id="bib2">[A high level view of TLS/SSL](https://www.ibm.com/docs/en/informix-servers/15.0.0?topic=tls-high-level-view-tlsssl)</a> <sup>[2]</sup> - Visité le 10/12/2024
+- Wikipedia - <a id="bib3">[Transport Layer Security](https://en.wikipedia.org/wiki/Transport_Layer_Security)</a> <sup>[3]</sup> - Visité le 10/12/2024
+- Phillip Hallam-Baker - <a id="bib4">[Crypto Standards v.s. Engineering habits](https://www.metzdowd.com/pipermail/cryptography/2013-October/018041.html)</a> <sup>[4]</sup> - Visité le 11/12/2024
+- Qualys, Inc. - <a id="bib5">[SSL Pulse](https://www.ssllabs.com/ssl-pulse/)</a> <sup>[5]</sup> - Visité le 11/12/2024
+- Networking4All - <a id="bib6">[What are cipher suites?](https://www.networking4all.com/en/support/faq/what-are-cipher-suites)</a> <sup>[6]</sup> - Visité le 11/12/2024
+- Amazon Web Services, Inc. - <a id="bib7">[What is an SSL/TLS Certificate?](https://aws.amazon.com/what-is/ssl-certificate/)</a> <sup>[7]</sup> - Visité le 11/12/2024
+- Olivier Bonaventure - <a id="bib8">[Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)</a> <sup>[8]</sup> - Visité le 12/12/2024
+- Cloudflare, Inc - <a id="bib9">[What happens during a TLS handshake?](https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/)</a> <sup>[9]</sup> - Visité le 12/12/2024
+- OpenSSL - [SSL and TLS Protocols](https://wiki.openssl.org/index.php/SSL_and_TLS_Protocols) - Visité le 12/12/2024
+- [The Illustrated TLS Connection](https://tls12.xargs.org/) - Visité le 12/12/2024
+- Richard Barnes (Mozilla Corporation) - [The POODLE Attack and the End of SSL 3.0](https://blog.mozilla.org/security/2014/10/14/the-poodle-attack-and-the-end-of-ssl-3-0/) - Visité le 11/12/2024
+- Cloudflare, Inc. - [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/) - Visité le 11/12/2024
