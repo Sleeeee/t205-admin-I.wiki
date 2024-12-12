@@ -61,7 +61,10 @@ L'initialisation de la session TLS, représentée par une four-way handhsake (po
 3. ClientKeyExchange / Finished : Le client envoie un message permettant l'échange de clés et un Finished indiquant qu'il est prêt à échanger de l'information chiffrée sous forme de Records.
 4. Finished : Le serveur répond à son tour avec un Finished. Tout échange ultérieur nécessitera les clés cryptographiques pour être déchiffré.
 
-Détaillons l'échange de clé.
+Comme expliqué ci-dessus, plusieurs clés sont générées lors de la four-way handshake. Voici de brèves explications sur l'utilité de chacune d'elles : 
+- Clé publique : Il s'agit de la clé contenue dans le certificat du serveur, et est accessible à tout le monde.
+- Pre-Master Secret : Cette information est calculée grâce à une combinaison du ServerKeyExchange (si l'algorithme le demande), du ClientKeyExchange et de la clé publique. 
+- Master Secret : Cette clé est dérivée sur base du Pre-Master-Secret grâce à une PRF (Pseudo Random Function).
 
 Notons que les étapes de la poignée de main peuvent varier selon la nature de l'échange TLS. Par exemple, certains environnements nécessitent aussi une authentification du client (via son propre certificat) , et/ou le premier record pourrait être réceptionné avant le ServerHello si la mécanique 0-RTT est activée.
 
