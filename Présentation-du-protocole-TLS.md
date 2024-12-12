@@ -61,14 +61,17 @@ L'initialisation de la session TLS, représentée par une four-way handhsake (po
 3. ClientKeyExchange / Finished : Le client envoie un message permettant l'échange de clés et un Finished indiquant qu'il est prêt à échanger de l'information chiffrée sous forme de Records.
 4. Finished : Le serveur répond à son tour avec un Finished. Tout échange ultérieur nécessitera les clés cryptographiques pour être déchiffré.
 
-Comme expliqué ci-dessus, plusieurs clés sont générées lors de la four-way handshake. Voici de brèves explications sur l'utilité de chacune d'elles : 
-- Clé publique : Il s'agit de la clé contenue dans le certificat du serveur, et est accessible à tout le monde.
-- Pre-Master Secret : Cette information est calculée grâce à une combinaison du ServerKeyExchange (si l'algorithme le demande), du ClientKeyExchange et de la clé publique. 
-- Master Secret : Cette clé est dérivée sur base du Pre-Master-Secret grâce à une PRF (Pseudo Random Function).
-
 Notons que les étapes de la poignée de main peuvent varier selon la nature de l'échange TLS. Par exemple, certains environnements nécessitent aussi une authentification du client (via son propre certificat) , et/ou le premier record pourrait être réceptionné avant le ServerHello si la mécanique 0-RTT est activée.
 
+Comme expliqué ci-dessus, plusieurs clés interviennent lors de la four-way handshake. Voici de brèves explications pour clarifier la terminologie employée dans le cadre de TLS : 
+- Clé publique : Il s'agit de la clé contenue dans le certificat du serveur, et est accessible à tout le monde.
+- Clé privée : Seul le serveur possède cette clé. Il l'utilise pour déchiffrer les messages chiffrés par sa clé publique. Elle n'a d'utilité que lors de la poignée de main qui permet de générer d'autres clés.
+- Pre-Master Secret : Cette information est calculée grâce à une combinaison du ServerKeyExchange (si l'algorithme le demande), du ClientKeyExchange et de la clé publique. 
+- Master Secret : Cette clé est dérivée sur base du Pre-Master-Secret grâce à une PRF (Pseudo Random Function). La dérivation a pour objectif d'améliorer la sécurité cryptographique des clés, mais également d'assurer l'unicité du Master Secret pour chaque session.
+- Clés de session : Le serveur et le client partagent une paire de clés symmétriques (deux clés identiques), qu'ils utilisent à la fois pour chiffrer et déchiffrer les Records.
+
 ### Message Authentication code (MAC)
+Une fois que la session est initiée, le client et le serveur peuvent à présent envoyer et recevoir des données. Pour vérifier la validité de l'information, chaque Record sera accompagné d'un code d'authentification ou MAC. Le récepteur calculera 
 
 ## Alternatives
 Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins similaires ou légèrement différents. En voici une liste non exhaustive : 
@@ -84,5 +87,6 @@ Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins 
 - Amazon Web Services, Inc. - <a id="bib7">[What is an SSL/TLS Certificate?](https://aws.amazon.com/what-is/ssl-certificate/)</a> <sup>[7]</sup>
 - Olivier Bonaventure - <a id="bib8">[Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)</a> <sup>[8]</sup>
 - Cloudflare, Inc - <a id="bib9">[What happens during a TLS handshake?](https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/)</a> <sup>[9]</sup>
+- [The Illustrated TLS Connection](https://tls12.xargs.org/)
 - Richard Barnes (Mozilla Corporation) - [The POODLE Attack and the End of SSL 3.0](https://blog.mozilla.org/security/2014/10/14/the-poodle-attack-and-the-end-of-ssl-3-0/)
 - Cloudflare, Inc. - [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/)
