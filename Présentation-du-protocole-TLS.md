@@ -55,13 +55,15 @@ Les certificats sont générés par des autorités tierces (Certificate Authorit
 
 ### <a id="tls-handshake">Handshake</a>
 
-L'initialisation de la session TLS, représentée par une four-way handhsake (poignée de main en quatre étapes). Elle a pour objectifs de négocier les algorithmes de chiffrement utilisés lors de la session, de valider l'authenticité du serveur (grâce à son certificat), et s'échanger les clés cryptographiques qui seront utilisées lors du transfert de données <sup>[[8]](#bib8)</sup> . Voici les échanges effectués lors cette four-way handshake : 
-- ClientHello
-- ServerHello / Certificate
-- x
-- x
+L'initialisation de la session TLS, représentée par une four-way handhsake (poignée de main en quatre étapes). Elle a pour objectifs de négocier les algorithmes de chiffrement utilisés lors de la session, de valider l'authenticité du serveur (grâce à son certificat), et s'échanger les clés cryptographiques qui seront utilisées lors du transfert de données <sup>[[8]](#bib8) [[9]](#bib9)</sup> . Voici les échanges effectués lors cette four-way handshake : 
+1. ClientHello : Le client débute la conversation par un message ClientHello, contenant des informations telles que sa version de TLS, un nombre aléatoire qui servira à générer les clés cryptographiques et une cipher suite (liste ordonnée d'algorithmes supportés pour les différentes étapes de la conversation).
+2. ServerHello / Certificate : Le serveur analyse le ClientHello et choisit la plus récente version de TLS supportée, une cipher suite correspondant à la proposition du client, et génère à son tour un nombre aléatoire. Il envoie également son certificat pour prouver son identité, ainsi qu'un ServerKeyExchange (si demandé par l'algorithme sélectionné pour l'échange de clés).
+3. ClientKeyExchange / Finished : Le client envoie un message permettant l'échange de clés et un Finished indiquant qu'il est prêt à échanger de l'information chiffrée sous forme de Records.
+4. Finished : Le serveur répond à son tour avec un Finished. Tout échange ultérieur nécessitera les clés cryptographiques pour être déchiffré.
 
-Notons que les étapes de la poignée de main peuvent varier selon la nature de l'échange TLS. Par exemple, certains environnements nécessitent aussi une authentification du client (via son propre certificat) , et/ou le premier record pourrait être réceptionné avant le ServerHello si la mécanique 0-RTT est disponible.
+Détaillons l'échange de clé.
+
+Notons que les étapes de la poignée de main peuvent varier selon la nature de l'échange TLS. Par exemple, certains environnements nécessitent aussi une authentification du client (via son propre certificat) , et/ou le premier record pourrait être réceptionné avant le ServerHello si la mécanique 0-RTT est activée.
 
 ### Message Authentication code (MAC)
 
@@ -78,5 +80,6 @@ Il existe plusieurs alternatives à TLS, permettant de répondre à des besoins 
 - Networking4All - <a id="bib6">[What are cipher suites?](https://www.networking4all.com/en/support/faq/what-are-cipher-suites)</a> <sup>[6]</sup>
 - Amazon Web Services, Inc. - <a id="bib7">[What is an SSL/TLS Certificate?](https://aws.amazon.com/what-is/ssl-certificate/)</a> <sup>[7]</sup>
 - Olivier Bonaventure - <a id="bib8">[Computer Networking : Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/protocols/tls.html)</a> <sup>[8]</sup>
+- Cloudflare, Inc - <a id="bib9">[What happens during a TLS handshake?](https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/)</a> <sup>[9]</sup>
 - Richard Barnes (Mozilla Corporation) - [The POODLE Attack and the End of SSL 3.0](https://blog.mozilla.org/security/2014/10/14/the-poodle-attack-and-the-end-of-ssl-3-0/)
 - Cloudflare, Inc. - [What is TLS (Transport Layer Security)?](https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/)
