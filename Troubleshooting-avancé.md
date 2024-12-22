@@ -101,30 +101,15 @@ Rappelons nous qu'initialement, le directeur se connecte en demandant simplement
 
 ## Collecte des symptômes - 3
 ### Capture du traffic réseau
-Pour observer le comportement du réseau lors d'une demande visant le FQDN `www.`, effectuons une [capture](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/captures/av_test_www.pcapng) wireshark au niveau du résolveur lors de l'exécution de la commande `dig www` : 
+Pour observer le comportement du réseau lors d'une demande visant le FQDN `www.`, effectuons une [capture](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/captures/av_test_www.pcapng) Wireshark au niveau du résolveur lors de l'exécution de la commande `dig www` : 
 
 ![AV COL21](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col21.png)
 
-Nous remarquons que le résolveur, `192.168.0.2` se tourne immédiatement vers les Root Servers pour la résolution du nom. Ce n'est pas ce que nous souhaitons, car normalement, le résolveur devrait transmettre la requête au serveur de noms interne (`soa`) pour qu'il lui retourne l'adresse du serveur web.
+La trace Wireshark nous montre que le client, `192.168.0.10`, demande un A record pour le nom `www.`. Nous remarquons que le résolveur, `192.168.0.2` se tourne immédiatement vers les Root Servers pour la résolution du nom. Ce n'est pas ce que nous souhaitons, car normalement, nous aurions espéré que le client envoie une requête pour `www.woodytoys.lab.`, et que cette demande soit transférée au Name Server de l'entreprise plutôt qu'être redirigée vers Internet.
 
-### Diagnostic du résolveur
-Nous pouvons dès à présent vérifier le comportement du résolveur. Étant donné qu'il est correctement joignable car il effectue les requêtes pour le client comme désiré, nous allons omettre les vérifications de base, et passer directement à l'analyse de son comportement en fonction des zones demandées en affichant le fichier `/etc/bind/named.conf` : 
-
-![AV COL22](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col22.png)
-
-Nous pouvons ici affirmer qu'une adresse contenue dans la zone `woodytoys.lab` sera redirigée vers la machine `soa`, située en `192.168.0.3`. Hormis les requêtes inverses (`in-addr.arpa`), et celles effectuées par le résolveur lui-même (`localhost`), tout autre nom de domaine sera tenté d'être résolu sur Internet (via les Root Servers).
+### Diagnostic du poste `direction`
+Pour améliorer l'expérience utilisateur du directeur, sa machine lui permet d'accéder aux serveurs de l'entreprise sans entrer leur FQDN, et plutôt introduire uniquement le nom de machine, et que le nom de domaine de l'entreprise soit rajouté par défaut.
 
 ## Description du problème - 3
-Comme aucune zone n'est configurée pour prendre en charge le FQDN `www.`, il est naturellement redirigé vers Internet, comme pour tous les autres noms de domaine n'appartenant pas à `woodytoys.lab`. Il est donc normal que le directeur ne puisse pas utiliser `links http://www` pour joindre le serveur web de l'entreprise.
 
 ## Proposition de solution - 3
-Une façon de contourner le problème pourrait être de configurer le poste du directeur, et modifier le fichier `/etc/host.conf` pour lui donner la directive de s'adresser directement à `192.168.0.4` lorsqu'il recherche le nom `www.`. Cependant, nous allons proposer une solution plus générique, qui pourrait également servir à tous les postes clients de l'entreprise.
-
-La logique derrière notre solution est que nous allons configurer le résolveur pour traduire l'adresse `www.` en `www.woodytoys.lab`. Pour cela, commençons par définir le comportement du résolveur comme autoritaire pour cette zone en rajoutant ces lignes au fichier `/etc/bind/named.conf` : 
-
-```
-zone "www." IN {
-    type master;
-    file "/etc/bind/db.www"
-}
-```
