@@ -7,7 +7,7 @@ Tentons de recréer la situation. Pour celà, nous tentons d'accéder à la page
 
 <a id="id01">![AV ID01](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_id01.png)</a>
 
-Nous pouvons voir que la page web n'est pas disponible, car le navigateur web `links` n'arrive pas à trouver un correspondant pour le nom `www.`. En tant qu'administrateur, nous savons que lorsque le directeur emploie cette commande, il veut en réalité accéder au serveur web de l'entreprise, qui est `www.woodytoys.lab`. Essayons à présent de faire une requête HTTP vers ce nom exact : 
+Nous pouvons voir que la page web n'est pas disponible, car le navigateur web `links` n'arrive pas à trouver un correspondant pour le nom `www`. En tant qu'administrateur, nous savons que lorsque le directeur emploie cette commande, il veut en réalité accéder au serveur web de l'entreprise, qui est `www.woodytoys.lab`. Essayons à présent d'envoyer une requête HTTP vers ce nom exact : 
 
 ![AV ID02](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_id02.png)
 
@@ -36,9 +36,9 @@ Nous voyons ici que la tentative a fonctionné, et que le serveur est correcteme
 
 Essayons d'en apprendre plus sur le fonctionnement du système DNS grâce à l'utilitaire `dig`. Nous effectuons donc une recherche sur le nom de machine `www.woodytoys.lab` : 
 
-![AV COL04](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col04.png)
+<a id="col04">![AV COL04](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col04.png)</a>
 
-Nous observons ici que l'adresse correspondant à ce nom est `192.168.0.7`, ce qui n'est pas l'adresse IP attendue pour le serveur web. Cette information nous est très utile, car elle nous indique non seulement que le résolveur a réussi à rediriger la requête vers le serveur `soa`, mais également que c'est certainement ce dernier qui comporte l'erreur.
+Nous observons ici que l'adresse correspondant à ce nom est `192.168.0.7`, ce qui n'est pas l'adresse IP attendue pour le serveur web. Cette information nous est très utile, car elle nous indique que le résolveur a probablement réussi à rediriger la requête vers le serveur `soa`. Dans ce cas, c'est certainement au niveau de dernier que l'erreur se situe.
 
 ### Diagnostic de la machine `soa`
 Les premières commandes à effectuer pour valider le bon fonctionnement d'un serveur sont `ps -A` et `netstat -lnptu`. Voici leur résultat : 
@@ -47,7 +47,13 @@ Les premières commandes à effectuer pour valider le bon fonctionnement d'un se
 
 Nous pouvons confirmer que le processus `named` est effectivement actif, et qu'il écoute à juste titre sur son interface du réseau interne `192.168.0.3`, en provenance de n'importe quelle adresse distante, sur le port 53, standardisé pour le protocole DNS.
 
-Il peut maintenant être judicieux de valider la syntaxe de la configuration du logiciel `named`. Employons à cet usage les utilitaires `named-checkconf` et `named-checkzone` : 
+Pour nous assurer que le Name Server `soa` a bien traité une requête en provenance du résolveur, et adressée à `www.woodytoys.lab`, nous pouvons afficher l'historique des demandes, contenu dans le fichier `/var/log/named/query.log` : 
+
+![AV COL08](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col08.png)
+
+Ce fichier nous permet de confirmer qu'effectivement, le résolveur (`192.168.0.2`) lui a récemment demandé un Resource Record correspondant à une adresse IPv4 ou IPv6 pour le nom `www.woodytoys.lab`. Comme nous avons vu [précédemment](#col04), l'adresse retournée n'était pas celle à laquelle nous nous attendions.
+
+Il peut maintenant être judicieux de valider la syntaxe de la configuration du logiciel `named`, ainsi que celle du fichier de zone de l'intranet, `woodytoys.lab`. Employons à cet usage les utilitaires `named-checkconf` et `named-checkzone` : 
 
 ![AV COL06](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col06.png)
 
@@ -79,7 +85,7 @@ Puisque nous parvenons à joindre la machine `www` via `ping`, mais pas par `lin
 
 ![AV COL11](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col11.png)
 
-Nous pouvons observer que plusieurs processus Apache sont à l'écoute, mais que le programme n'est à l'écoute que sur l'interface de bouclage, ce qui est inattendu. Pour identifier la source de ce dysfonctionnement, exécutons `apache2ctl -S`, permettant de nous donner un aperçu de la configuration d'Apache : 
+Nous pouvons observer que plusieurs processus Apache sont en cours d'exécution, mais que le logiciel n'est à l'écoute que sur l'interface de bouclage, ce qui est inattendu. Pour identifier la source de ce dysfonctionnement, exécutons `apache2ctl -S`, permettant de nous donner un aperçu de la configuration d'Apache : 
 
 ![AV COL12](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col12.png)
 
@@ -90,7 +96,7 @@ En observant les configurations des hôtes virtuels, nous détectons qu'en effet
 ![AV COL13](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col13.png)
 
 ## Description du problème - 2
-Puisqu'Apache n'écoute pas sur l'interface du serveur connectée au réseau, une tentative de récupération du site par le biais de son adresse `192.168.0.4:80` est refusée, et il est donc impossible d'afficher la page web.
+Le problème réside dans le fait qu'Apache a été configuré uniquement pour traiter les requêtes reçues sur son interface `127.0.0.1`. Puisque le logiciel serveur n'écoute pas sur l'interface de la machine connectée au réseau, une tentative de récupération du site par le biais de son adresse `192.168.0.4:80` est refusée, et il est donc impossible d'afficher la page web.
 
 ## Proposition de solution - 2
 Pour résourdre le problème, nous pouvons modifier la balise ouvrante de l'hôte virtuel en `<VirtualHost *:80>`, et altérer la directive `Listen` de `ports.conf` en `Listen 80`. Ces modifications ont pour but de ne pas limiter l'écoute sur l'interface de loopback, et à permettre les requêtes sur toutes les interfaces réseau (ici uniquement 192.168.0.4). En redémarrant Apache grâce à `apache2ctl restart`, nous observons que le poste de direction arrive à récupérer la page web désirée grâce à `links http://www.woodytoys.lab` : 
@@ -101,24 +107,24 @@ Rappelons nous qu'initialement, le directeur se connecte en demandant simplement
 
 ## Collecte des symptômes - 3
 ### Capture du traffic réseau
-Pour observer le comportement du réseau lors d'une demande visant le FQDN `www.`, effectuons une [capture](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/captures/links_www.pcapng) Wireshark au niveau du résolveur lors de l'exécution de la commande `links http://www` : 
+Pour observer le comportement du réseau lors d'une demande visant le nom d'hôte `www.`, effectuons une [capture](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/captures/links_www.pcapng) Wireshark au niveau du résolveur lors de l'exécution de la commande `links http://www` : 
 
 ![AV COL21](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col21.png)
 
-La trace Wireshark nous montre que le client, `192.168.0.10`, demande un A record pour le nom `www.woodytoys.tab`. Nous remarquons que le résolveur, `192.168.0.2` se tourne immédiatement vers les Root Servers pour la résolution du nom. Ce n'est pas ce que nous souhaitons, car normalement, nous aurions espéré que le client envoie une requête pour `www.woodytoys.lab.`, et que cette demande soit transférée au Name Server de l'entreprise plutôt qu'être redirigée vers Internet.
+La trace Wireshark nous montre que le client, `192.168.0.10`, demande un A/AAAA record pour le nom `www.woodytoys.tab`. Nous remarquons que le résolveur, `192.168.0.2` se tourne immédiatement vers les Root Servers pour la résolution du nom. Ce n'est pas ce que nous souhaitons, car normalement, nous aurions espéré que le client envoie une requête pour `www.woodytoys.lab.`, et que cette demande soit transférée au Name Server de l'entreprise plutôt qu'être redirigée vers Internet.
 
 ### Diagnostic du poste `direction`
-Pour améliorer l'expérience utilisateur du directeur, sa machine lui permet d'accéder aux serveurs de l'entreprise sans entrer leur FQDN, et plutôt introduire uniquement le nom de machine, et que le nom de domaine de l'entreprise soit rajouté par défaut. Cependant, le trace Wireshark nous a indiqué que le domaine `woodytoys.tab` a été incorrectement ajouté. Nous pouvons dans ce cas vérifier le comportement DNS du client en consultant le fichier `/etc/resolv.conf` : 
+Pour améliorer l'expérience utilisateur du directeur, sa machine lui permet d'accéder aux serveurs de l'entreprise sans entrer leur FQDN, et plutôt introduire uniquement le nom de machine, et que le nom de domaine de l'entreprise soit rajouté par défaut. Cependant, la trace Wireshark nous a indiqué que le domaine `woodytoys.tab` a été incorrectement ajouté. Nous pouvons dans ce cas vérifier le comportement DNS du client en consultant le fichier `/etc/resolv.conf` : 
 
 ![AV COL22](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col22.png)
 
 Comme attendu, le résolveur est correctement configuré, mais nous observons également les autres directives, indiquant le nom de domaine et le domaine de recherche, qui ont une valeur correspondant à `woodytoys.tab`.
 
 ## Description du problème - 3
-La configuration du DNS du poste client était erronée. En effet, le domaine de recherche permet d'ajouter par défaut un domaine aux requêtes portant sur des noms de machine ne se rapportant à aucun domaine. Dans notre cas, le domaine de recherche correspond à `woodytoys.tab`, ce qui veut dire qu'une requête portée vers `www` sera traduite en `www.woodytoys.tab`. Cette erreur implique que lorsqu'adressé au résolveur, ce nom ne sera pas redirigé vers la zone `woodytoys.lab` (et donc transféré à `soa`), mais plutôt vers la zone `.`, et donc recherché sur Internet via les Root Servers.
+La configuration du DNS du poste client était erronée. En effet, le domaine de recherche permet d'ajouter par défaut un domaine aux requêtes portant sur des noms de machine dont le nom de domaine n'a pas été indiqué. Dans notre cas, le domaine de recherche correspond à `woodytoys.tab`, ce qui veut dire qu'une requête portée vers `www` sera traduite en `www.woodytoys.tab`. Cette erreur implique que lorsqu'adressé au résolveur, ce nom ne sera pas redirigé vers la zone `woodytoys.lab` (et donc transféré à `soa`), mais plutôt vers la zone `.`, et donc recherché sur Internet via les Root Servers.
 
 ## Proposition de solution - 3
-En modifiant les valeurs `woodytoys.tab` en `woodytoys.lab` dans le fichier `/etc/resolv.conf`, on peut à présent joindre `www.woodytoys.lab` en demandant uniquement le nom de machine `www` : 
+En modifiant les valeurs `woodytoys.tab` en `woodytoys.lab` dans le fichier `/etc/resolv.conf` du poste du directeur, on peut à présent joindre `www.woodytoys.lab` en demandant uniquement le nom de machine `www` : 
 
 ![AV PROP21](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_prop21.png)
 
