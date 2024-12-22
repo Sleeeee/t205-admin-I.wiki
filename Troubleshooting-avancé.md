@@ -55,7 +55,7 @@ La première commande n'a rien retourné (comprendre: n'a pas retourné d'erreur
 
 Observons maintenant le fichier de zone, situé en `/etc/bind/woodytoys.lab`, en portant notre attention sur l'adressage de la machine `www` : 
 
-![AV COL07](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col07.png)
+<a id="col07">![AV COL07](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col07.png)</a>
 
 Nous remarquons que comme vérifié par le programme `dig`, le nom `www.woodytoys.lab` est assigné à l'adresse IP `192.168.0.7`.
 
@@ -101,7 +101,7 @@ Rappelons nous qu'initialement, le directeur se connecte en demandant simplement
 
 ## Collecte des symptômes - 3
 ### Capture du traffic réseau
-Pour observer le comportement du réseau lors d'une demande visant le FQDN `www.`, effectuons une [capture](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/captures/av_test_www.pcapng) Wireshark au niveau du résolveur lors de l'exécution de la commande `links http://www` : 
+Pour observer le comportement du réseau lors d'une demande visant le FQDN `www.`, effectuons une [capture](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/captures/links_www.pcapng) Wireshark au niveau du résolveur lors de l'exécution de la commande `links http://www` : 
 
 ![AV COL21](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col21.png)
 
@@ -110,7 +110,7 @@ La trace Wireshark nous montre que le client, `192.168.0.10`, demande un A recor
 ### Diagnostic du poste `direction`
 Pour améliorer l'expérience utilisateur du directeur, sa machine lui permet d'accéder aux serveurs de l'entreprise sans entrer leur FQDN, et plutôt introduire uniquement le nom de machine, et que le nom de domaine de l'entreprise soit rajouté par défaut. Cependant, le trace Wireshark nous a indiqué que le domaine `woodytoys.tab` a été incorrectement ajouté. Nous pouvons dans ce cas vérifier le comportement DNS du client en consultant le fichier `/etc/resolv.conf` : 
 
-![AV COL22](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col21.png)
+![AV COL22](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_col22.png)
 
 Comme attendu, le résolveur est correctement configuré, mais nous observons également les autres directives, indiquant le nom de domaine et le domaine de recherche, qui ont une valeur correspondant à `woodytoys.tab`.
 
@@ -123,4 +123,3 @@ En modifiant les valeurs `woodytoys.tab` en `woodytoys.lab` dans le fichier `/et
 ![AV PROP21](https://github.com/Sleeeee/t205-admin-I/blob/main/troubleshooting_avance/images/av_prop21.png)
 
 Nous pouvons également obtenir la [page web](#prop11) du serveur de l'entreprise avec la commande `links http://www`.
-
